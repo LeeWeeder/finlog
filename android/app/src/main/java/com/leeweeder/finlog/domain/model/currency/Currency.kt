@@ -15,17 +15,17 @@ data class Currencies private constructor(
 }
 
 sealed interface Currency {
-    val code: String
+    val code: CurrencyCode
     val name: String
 
     data class FiatCurrency(
-        override val code: String,
+        override val code: CurrencyCode,
         override val name: String,
         val digits: Int
     ) : Currency
 
     data class CryptoCurrency(
-        override val code: String,
+        override val code: CurrencyCode,
         override val name: String
     ) : Currency
 

@@ -1,4 +1,4 @@
-package com.leeweeder.finlog.domain.use_case
+package com.leeweeder.finlog.domain.use_case.account
 
 import com.leeweeder.finlog.domain.logic.BalanceCalculator
 import com.leeweeder.finlog.domain.model.account.AccountWithBalance
@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-internal class GetActiveAccountsWithBalanceUseCase @Inject constructor(
+class GetActiveAccountsWithBalanceUseCase @Inject constructor(
     private val accountRepository: AccountRepository,
     private val transactionRepository: TransactionRepository
 ) {

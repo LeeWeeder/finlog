@@ -5,6 +5,7 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import com.leeweeder.finlog.data.entity.AccountEntity
 import com.leeweeder.finlog.domain.model.account.AccountType
+import com.leeweeder.finlog.domain.model.currency.CurrencyCode
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -29,7 +30,7 @@ internal interface AccountDao {
         accountId: Long,
         accountType: AccountType,
         newName: String,
-        currencyCode: String,
+        currencyCode: CurrencyCode,
         decimalPlaces: Int,
         isIncludedInNetBalance: Boolean,
         iconKey: String

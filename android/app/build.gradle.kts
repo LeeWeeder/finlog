@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.google.dagger.hilt.android)
     alias(libs.plugins.androidx.room3)
     alias(libs.plugins.jetbrains.kotlin.serialization)
+    alias(libs.plugins.arrow.optics)
 }
 
 android {
@@ -33,6 +34,8 @@ android {
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
@@ -52,6 +55,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -72,6 +76,8 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.squareup.retrofit2.retrofit)
     implementation(libs.squareup.retrofit2.converter.kotlinx.serialization)
+    implementation(libs.arrow.core)
+    implementation(libs.arrow.fx.coroutines)
     ksp(libs.androidx.room3.compiler)
     ksp(libs.hilt.android.compiler)
     testImplementation(libs.junit)

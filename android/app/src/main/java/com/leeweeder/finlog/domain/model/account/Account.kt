@@ -1,6 +1,7 @@
 package com.leeweeder.finlog.domain.model.account
 
 import com.leeweeder.finlog.domain.model.Amount
+import com.leeweeder.finlog.domain.model.currency.CurrencyCode
 import com.leeweeder.finlog.domain.model.transaction.Transaction
 import com.leeweeder.finlog.domain.model.transaction.TransactionType
 import kotlin.time.Clock
@@ -10,7 +11,7 @@ data class Account(
     val id: Long,
     val type: AccountType,
     val name: String,
-    val currencyCode: String,
+    val currencyCode: CurrencyCode,
     val decimalPlaces: Int,
     val isIncludedInNetBalance: Boolean
 ) {

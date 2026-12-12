@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leeweeder.finlog.domain.model.Amount
 import com.leeweeder.finlog.domain.model.account.AccountWithBalance
-import com.leeweeder.finlog.domain.use_case.GetActiveAccountsWithBalanceUseCase
+import com.leeweeder.finlog.domain.use_case.account.GetActiveAccountsWithBalanceUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map

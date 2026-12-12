@@ -58,9 +58,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leeweeder.finlog.R
-import com.leeweeder.finlog.domain.exception.account.AccountException
 import com.leeweeder.finlog.domain.model.account.AccountType
+import com.leeweeder.finlog.domain.model.account.ValidAccount
 import com.leeweeder.finlog.domain.model.currency.Currency
+import com.leeweeder.finlog.domain.util.account.AccountException
 import com.leeweeder.finlog.ui.accounts.components.CurrencyPicker
 import com.leeweeder.finlog.ui.components.IconButton
 import com.leeweeder.finlog.ui.components.OutlinedTextField
@@ -419,7 +420,7 @@ private fun DecimalPrecisionInput(
             )
 
             DecimalPrecisionButton(
-                enabled = digits < 18,
+                enabled = digits < ValidAccount.MAX_DECIMAL_PLACES,
                 icon = decimalIncrease,
                 contentDescription = "Increase decimal precision"
             ) {

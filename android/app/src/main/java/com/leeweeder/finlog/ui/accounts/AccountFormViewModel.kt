@@ -2,13 +2,15 @@ package com.leeweeder.finlog.ui.accounts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.leeweeder.finlog.domain.exception.account.AccountException
 import com.leeweeder.finlog.domain.model.account.AccountType
 import com.leeweeder.finlog.domain.model.currency.Currencies
 import com.leeweeder.finlog.domain.model.currency.Currency
-import com.leeweeder.finlog.domain.repository.AccountEditFields
+import com.leeweeder.finlog.domain.model.currency.CurrencyCode
 import com.leeweeder.finlog.domain.repository.AccountRepository
 import com.leeweeder.finlog.domain.repository.CurrenciesRepository
+import com.leeweeder.finlog.domain.use_case.account.add_account.AddAccountError
+import com.leeweeder.finlog.domain.use_case.account.add_account.AddAccountInput
+import com.leeweeder.finlog.domain.use_case.account.add_account.AddAccountUseCase
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -27,7 +29,8 @@ import kotlinx.coroutines.launch
 internal class AccountFormViewModel @AssistedInject constructor(
     @Assisted private val accountId: Long?,
     currenciesRepository: CurrenciesRepository,
-    private val accountRepository: AccountRepository
+    private val accountRepository: AccountRepository,
+    private val addAccountUseCase: AddAccountUseCase
 ) : ViewModel() {
 
     val isNewAccount = accountId == null
@@ -139,7 +142,7 @@ internal class AccountFormViewModel @AssistedInject constructor(
     private fun onPrimaryAction() {
         val state = uiState.value as? AccountFormUiState.Loaded ?: return
 
-        val fields = AccountEditFields(
+        val accountDraft = AccountDraft(
             name = state.name,
             currencyCode = state.currency.code,
             accountType = state.accountType,
@@ -149,22 +152,39 @@ internal class AccountFormViewModel @AssistedInject constructor(
         )
 
         viewModelScope.launch {
-            try {
-                if (isNewAccount) {
-                    accountRepository.insert(fields)
-                } else {
-                    accountRepository.update(
-                        accountId = accountId!!,
-                        fields = fields
+            if (isNewAccount) {
+                val outcome = addAccountUseCase.invoke(
+                    AddAccountInput(
+                        accountName = accountDraft.name,
+                        accountCurrencyCode = accountDraft.currencyCode,
+                        accountType = accountDraft.accountType,
+                        accountIsIncludedInNetBalance = accountDraft.isIncludedInNetBalance,
+                        accountIconKey = accountDraft.iconKey,
+                        accountDecimalPlaces = accountDraft.decimalPlaces
                     )
-                }
+                )
 
-                _eventChannel.send(AccountFormUiEvent.PrimaryActionSuccess)
-            } catch (_: AccountException.NameTaken) {
-                _accountFormDraft.update {
-                    it.copy(hasNameTakenError = true)
+                when (outcome) {
+                    is Result.Failure -> {
+                        when (outcome.errors.nameError) {
+                            AddAccountError.NameError.NameTaken -> _accountFormDraft.update {
+                                it.copy(hasNameTakenError = true)
+                            }
+
+                            else -> throw IllegalStateException("Account name is blank or too long. The text field should validate it.")
+                        }
+                    }
+
+                    is Result.Success -> TODO()
                 }
+            } else {
+                accountRepository.update(
+                    accountId = accountId!!,
+                    account = accountDraft
+                )
             }
+
+            _eventChannel.send(AccountFormUiEvent.PrimaryActionSuccess)
         }
     }
 
@@ -177,6 +197,15 @@ internal class AccountFormViewModel @AssistedInject constructor(
         }
     }
 }
+
+private data class AccountDraft(
+    val name: String,
+    val currencyCode: CurrencyCode,
+    val accountType: AccountType,
+    val isIncludedInNetBalance: Boolean,
+    val iconKey: String,
+    val decimalPlaces: Int
+)
 
 internal sealed interface AccountFormEvent {
     data class ChangeAccountFormType(val accountType: AccountType) : AccountFormEvent
@@ -195,7 +224,7 @@ internal sealed interface AccountFormUiEvent {
 internal data class AccountFormDraft(
     val name: String = "",
     val accountType: AccountType = AccountType.Asset,
-    val currencyCode: String? = null,
+    val currencyCode: CurrencyCode? = null,
     val decimalPlaces: Int = 2,
     val hasNameTakenError: Boolean = false
 )

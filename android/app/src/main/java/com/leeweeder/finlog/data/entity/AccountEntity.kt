@@ -6,6 +6,7 @@ import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import com.leeweeder.finlog.domain.model.account.Account
 import com.leeweeder.finlog.domain.model.account.AccountType
+import com.leeweeder.finlog.domain.model.currency.CurrencyCode
 
 @Entity(tableName = "accounts", indices = [Index("name", unique = true)])
 internal data class AccountEntity(
@@ -14,7 +15,7 @@ internal data class AccountEntity(
     val type: AccountType,
     @ColumnInfo(collate = ColumnInfo.NOCASE)
     val name: String,
-    val currencyCode: String,
+    val currencyCode: CurrencyCode,
     val isIncludedInNetBalance: Boolean,
     val isArchived: Boolean = false,
     val iconKey: String,
